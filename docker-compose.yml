@@ -8,7 +8,7 @@ services:
     volumes:
       - .:/var/www/html
     ports:
-      - "8000:80"
+      - "127.0.0.1:8000:80"
     restart: "no"
     depends_on:
       - unopim-mysql
@@ -19,11 +19,11 @@ services:
     volumes:
       - unopim-mysql-disk:/var/lib/mysql
     ports:
-      - "3306:3306"
+      - "127.0.0.1:3306:3306"
     restart: "no"
     environment:
-      MYSQL_ROOT_PASSWORD: password
-      MYSQL_DATABASE: unopim
+      MYSQL_ROOT_PASSWORD: "${DB_PASSWORD}"
+      MYSQL_DATABASE: "${DB_DATABASE}"
 
   unopim-q:
     build:
@@ -41,7 +41,7 @@ services:
     container_name: unopim-mailpit
     restart: "no"
     ports:
-      - "8025:8025"
+      - "127.0.0.1:8025:8025"
 
 # On-disk storage of DB data, when containers are stopped
 volumes:
