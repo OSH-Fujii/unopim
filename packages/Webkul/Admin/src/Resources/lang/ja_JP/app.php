@@ -1850,7 +1850,7 @@ return [
             'manage-columns' => [
                 'title'             => '列の管理',
                 'available-columns' => '利用可能な列',
-                'selected-columns'  => '選択した列',
+                'selected-columns'  => '選択した列 / 一覧表示を切替',
                 'apply-btn'         => '適用',
             ],
         ],

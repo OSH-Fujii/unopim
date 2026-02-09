@@ -175,6 +175,8 @@
                  * @returns {void}
                  */
                 get(extraParams = {}) {
+                    const savedVisibleColumns = this.available.meta?.managedColumn?.visibleColumns ?? [];
+
                     let params = {
                         pagination: {
                             page: this.applied.pagination.page,
@@ -235,6 +237,10 @@
                             this.available.records = records;
 
                             this.available.meta = meta;
+
+                            if (this.available.meta?.managedColumn) {
+                                this.available.meta.managedColumn.visibleColumns = savedVisibleColumns;
+                            }
 
                             this.available.searchPlaceholder = search_placeholder;
 
@@ -557,8 +563,9 @@
                     }
                 },
 
-                managedColumns(columns) {
+                managedColumns(columns, visibleColumns = []) {
                     this.available.meta.managedColumn.columns = columns;
+                    this.available.meta.managedColumn.visibleColumns = visibleColumns;
                     this.get();
                 },
 

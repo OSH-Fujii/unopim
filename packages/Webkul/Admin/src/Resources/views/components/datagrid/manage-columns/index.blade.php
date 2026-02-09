@@ -191,22 +191,36 @@
                                                         class="text-[20px] rounded-[6px] cursor-pointer transition-all hover:bg-violet-50 dark:hover:bg-cherry-800 group-hover:text-gray-800"
                                                     >
                                                         <div
-                                                            class="flex gap-[6px] max-w-max py-[6px] ltr:pr-[6px] rtl:pl-[6px] rounded transition-all text-gray-600 dark:text-gray-300 group cursor-pointer"
+                                                            class="flex items-center justify-between gap-3 w-full py-[6px] ltr:pr-[6px] rtl:pl-[6px] rounded transition-all text-gray-600 dark:text-gray-300 group cursor-pointer"
                                                         >
-                                                            <i class="icon-drag text-xl transition-all group-hover:text-gray-800 dark:group-hover:text-white cursor-grab"></i>
+                                                            <div class="flex items-center gap-[6px]">
+                                                                <i class="icon-drag text-xl transition-all group-hover:text-gray-800 dark:group-hover:text-white cursor-grab"></i>
 
-                                                            <span
-                                                                class="text-sm font-regular transition-all group-hover:text-gray-800 dark:group-hover:text-white max-xl:text-xs"
-                                                                v-text="element.label"
-                                                            >
-                                                            </span>
+                                                                <span
+                                                                    class="text-sm font-regular transition-all group-hover:text-gray-800 dark:group-hover:text-white max-xl:text-xs"
+                                                                    v-text="element.label"
+                                                                >
+                                                                </span>
+                                                            </div>
+
+                                                            <label class="inline-flex items-center gap-2 text-xs text-gray-600 dark:text-gray-300" @click.stop @mousedown.stop>
+                                                                <span class="relative inline-flex items-center">
+                                                                    <input
+                                                                        type="checkbox"
+                                                                        class="sr-only peer"
+                                                                        v-model="element.visible"
+                                                                    />
+                                                                    <span
+                                                                        class="rounded-full w-9 h-5 bg-gray-200 cursor-pointer peer-focus:ring-violet-300 after:bg-white dark:after:bg-white after:border-gray-300 dark:after:border-white peer-checked:bg-violet-700 dark:peer-checked:bg-violet-700 peer-checked:after:border-white peer-checked:after:ltr:translate-x-full peer-checked:after:rtl:-translate-x-full after:content-[''] after:absolute after:top-0.5 after:ltr:left-0.5 after:rtl:right-0.5 peer-focus:outline-none after:border after:rounded-full after:h-4 after:w-4 after:transition-all dark:bg-cherry-800"
+                                                                    ></span>
+                                                                </span>
+                                                            </label>
 
                                                             <input
                                                                 type="hidden"
                                                                 :name="'selected_columns[]'"
                                                                 :value="element.code"
                                                             />
-
                                                         </div>
                                                     </div>
                                                 </div>
@@ -242,6 +256,7 @@
                     selectedColumns: [],
                     columnList: [],
                     viewedColumns: [],
+                    visibleColumns: [],
                     currentPage: 1,
                     limit: 25,
                     totalPages: 1,
@@ -263,7 +278,16 @@
             watch: {
                 selectedColumns: {
                     handler(newVal) {
+                        newVal.forEach((el) => {
+                            if (typeof el.visible === 'undefined') {
+                                el.visible = this.isVisibleColumn(el.code);
+                            }
+                        });
+
                         this.viewedColumns = newVal.map(el => el.code);
+                        this.visibleColumns = newVal
+                            .filter(el => el.visible)
+                            .map(el => el.code);
                     },
                     deep: true,
                     immediate: true,
@@ -272,7 +296,7 @@
 
             methods: {
                 applyColumns() {
-                    this.$parent.managedColumns(this.viewedColumns)
+                    this.$parent.managedColumns(this.viewedColumns, this.visibleColumns)
                 },
 
                 normalizeSelectedColumns() {
@@ -280,8 +304,20 @@
                         return {
                             code: el.index,
                             label: el.label,
+                            visible: this.isVisibleColumn(el.index),
                         };
                     });
+                },
+                
+                isVisibleColumn(code) {
+                    const managedColumn = this.$parent.available.meta?.managedColumn || {};
+                    const visibleColumns = managedColumn.visibleColumns || [];
+
+                    if (visibleColumns.length) {
+                        return visibleColumns.includes(code);
+                    }
+
+                    return true;
                 },
 
                 getColumnsList() {

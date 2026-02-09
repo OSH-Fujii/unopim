@@ -47,7 +47,7 @@
 
                             <!-- Columns -->
                             <p
-                                v-for="column in $parent.available.columns"
+                                v-for="column in visibleColumns"
                                 class="flex gap-1.5 items-center break-words"
                                 :class="{'cursor-pointer select-none hover:text-gray-800 dark:hover:text-white': column.sortable}"
                                 @click="$parent.sortPage(column)"
@@ -116,7 +116,7 @@
                                 <!-- Columns -->
                                  <template
                                     v-if="record.is_closure"
-                                    v-for="column in $parent.available.columns"
+                                    v-for="column in visibleColumns"
                                  >
                                     <template v-if="column.type === 'image'">
                                         <img
@@ -172,7 +172,7 @@
 
                                 <template
                                     v-else
-                                    v-for="column in $parent.available.columns"
+                                    v-for="column in visibleColumns"
                                 >
                                     <p
                                         class="break-words"
@@ -223,8 +223,19 @@
             template: '#v-datagrid-table-template',
 
             computed: {
+                visibleColumns() {
+                    const managedColumn = this.$parent.available.meta?.managedColumn || {};
+                    const visibleColumns = managedColumn.visibleColumns || [];
+
+                    if (!visibleColumns.length) {
+                        return this.$parent.available.columns;
+                    }
+
+                    return this.$parent.available.columns.filter(column => visibleColumns.includes(column.index));
+                },
+
                 gridsCount() {
-                    let count = this.$parent.available.columns.length;
+                    let count = this.visibleColumns.length;
 
                     if (this.$parent.available.actions.length) {
                         ++count;
