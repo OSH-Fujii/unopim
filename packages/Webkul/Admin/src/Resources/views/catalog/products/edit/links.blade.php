@@ -63,7 +63,12 @@
                             />
 
                             <!-- Information -->
-                            <div class="flex gap-2.5">
+                            <a
+                                class="flex gap-2.5 group"
+                                :href="'{{ route('admin.catalog.products.edit', ':id') }}'.replace(':id', product.id)"
+                                target="_blank"
+                                rel="noopener"
+                            >
                                 <!-- Image -->
                                 <div
                                     class="w-full h-[60px] max-w-[60px] max-h-[60px] relative rounded overflow-hidden"
@@ -85,7 +90,7 @@
                                 <!-- Details -->
                                 <div class="grid gap-1.5 place-content-start">
                                     <p
-                                        class="text-base text-gray-800 dark:text-white font-semibold"
+                                        class="text-base text-gray-800 dark:text-white font-semibold group-hover:underline"
                                         v-text="product.name"
                                     >
                                     </p>
@@ -94,7 +99,7 @@
                                         @{{ "@lang('admin::app.catalog.products.edit.links.sku')".replace(':sku', product.sku) }}
                                     </p>
                                 </div>
-                            </div>
+                            </a>
 
                             <!-- Actions -->
                             <div class="grid gap-1 place-content-start text-right">
@@ -108,7 +113,7 @@
                             </div>
                         </div>
                     </div>
-
+                    
                     <!-- For Empty Variations -->
                     <div
                         class="grid gap-3.5 justify-center justify-items-center py-10 px-2.5"
